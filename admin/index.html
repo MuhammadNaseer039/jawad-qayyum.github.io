@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101d2c">
+    <title>Admin Login | Jawad Qayyum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="login-page">
+    <main class="login-container">
+        <a class="admin-brand login-brand" href="../index.html">
+            <span>JQ</span>
+            <strong>Jawad Qayyum <small>PORTFOLIO ADMIN</small></strong>
+        </a>
+        <section class="login-card">
+            <p class="eyebrow">PRIVATE ADMINISTRATION</p>
+            <h1>Sign in with GitHub</h1>
+            <p class="login-intro">Use a fine-grained personal access token authorized for this repository.</p>
+
+            <form id="loginForm">
+                <label for="githubToken">Fine-grained token</label>
+                <input id="githubToken" type="password" autocomplete="current-password"
+                       placeholder="github_pat_…" required>
+                <button id="loginButton" class="primary-btn" type="submit">Verify and continue</button>
+            </form>
+
+            <p class="login-status" id="loginStatus" role="status" aria-live="polite"></p>
+
+            <aside class="security-notice">
+                <strong>Static-site security notice</strong>
+                <p>The token is held in this tab’s session storage and removed on logout. GitHub Pages cannot keep a browser-used token secret: browser extensions, malicious scripts, or a compromised device could access it. Restrict the token to this repository, grant only Contents read/write, set an expiration, and never reuse an account-wide token.</p>
+            </aside>
+        </section>
+        <a class="back-link" href="../index.html">← Return to portfolio</a>
+    </main>
+    <script src="config.js"></script>
+    <script src="github-api.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

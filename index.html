@@ -8,12 +8,12 @@
 
     <title>Jawad Qayyum | Advocate</title>
 
-    <meta name="description"
+    <meta name="description" id="page-description"
           content="Official professional portfolio of Jawad Qayyum, Advocate, based in Kotli, Azad Jammu and Kashmir.">
 
     <meta name="author" content="Jawad Qayyum">
-    <meta property="og:title" content="Jawad Qayyum | Advocate">
-    <meta property="og:description"
+    <meta property="og:title" id="og-title" content="Jawad Qayyum | Advocate">
+    <meta property="og:description" id="og-description"
           content="Legal professional profile, experience, education and contact information.">
     <meta property="og:type" content="website">
 
@@ -59,8 +59,8 @@
             <span class="brand-mark">JQ</span>
 
             <span class="brand-copy">
-                <strong>JAWAD QAYYUM</strong>
-                <small>ADVOCATE</small>
+                <strong id="profile-name">JAWAD QAYYUM</strong>
+                <small id="profile-designation">ADVOCATE</small>
             </span>
         </a>
 
@@ -80,7 +80,9 @@
             <a href="#about">About</a>
             <a href="#practice">Practice</a>
             <a href="#experience">Experience</a>
+            <a href="#projects" id="projects-nav-link" hidden>Projects</a>
             <a href="#education">Education</a>
+            <a href="#certifications" id="certifications-nav-link" hidden>Certifications</a>
             <a href="#contact" class="nav-contact">
                 Get in touch <span>↗</span>
             </a>
@@ -103,7 +105,7 @@
 
                 <p class="eyebrow">
                     <span></span>
-                    LEGAL PROFESSIONAL · KOTLI, AJK
+                    <span id="profile-location-label">LEGAL PROFESSIONAL · KOTLI, AJK</span>
                 </p>
 
                 <h1>
@@ -112,7 +114,7 @@
                     <em>Purposeful service.</em>
                 </h1>
 
-                <p class="hero-lead">
+                <p class="hero-lead" id="profile-description">
                     I’m Jawad Qayyum, an Advocate committed to thoughtful
                     legal work, clear communication and serving people
                     with diligence and integrity.
@@ -126,6 +128,9 @@
 
                     <a href="#about" class="text-link">
                         Discover my profile ↓
+                    </a>
+                    <a href="" id="resume-download" class="text-link" hidden>
+                        Download resume ↓
                     </a>
 
                 </div>
@@ -196,7 +201,7 @@
                 </div>
 
                 <div class="hero-stamp">
-                    <span>ADVOCATE</span>
+                    <span id="profile-stamp-designation">ADVOCATE</span>
                     <strong>AJK</strong>
                     <span>PAKISTAN</span>
                 </div>
@@ -226,9 +231,9 @@
                 </p>
 
                 <h2>
-                    Committed to people.
+                    <span id="about-heading">Committed to people.
                     <br>
-                    <em>Grounded in principle.</em>
+                    <em>Grounded in principle.</em></span>
                 </h2>
 
                 <div class="gold-rule"></div>
@@ -238,13 +243,13 @@
 
             <div class="intro-copy reveal">
 
-                <p class="large-copy">
+                <p class="large-copy" id="about-large">
                     I am a self-motivated and hardworking individual
                     with strong communication skills and a positive
                     approach to professional responsibilities.
                 </p>
 
-                <p>
+                <p id="about-description">
                     My professional background includes legal practice,
                     human-rights advocacy, student counselling and
                     public-service experience. I enjoy working with
@@ -256,10 +261,11 @@
                 <div class="signature-row">
 
                     <div class="signature-mark">JQ</div>
+                    <img id="profile-image" class="profile-image" alt="Jawad Qayyum" hidden>
 
                     <div>
-                        <strong>Jawad Qayyum</strong>
-                        <span>Advocate · Kotli, Azad Kashmir</span>
+                        <strong id="signature-name">Jawad Qayyum</strong>
+                        <span id="signature-designation">Advocate · Kotli, Azad Kashmir</span>
                     </div>
 
                 </div>
@@ -297,7 +303,7 @@
             </div>
 
 
-            <div class="practice-grid">
+            <div class="practice-grid" id="practice-grid">
 
                 <article class="practice-card reveal">
 
@@ -422,7 +428,7 @@
             </div>
 
 
-            <div class="timeline">
+            <div class="timeline" id="experience-timeline">
 
                 <article class="timeline-item reveal">
 
@@ -553,6 +559,20 @@
     </section>
 
 
+    <section class="section dynamic-section projects-section" id="projects" hidden>
+        <div class="container">
+            <div class="section-top reveal">
+                <div>
+                    <p class="eyebrow"><span></span>SELECTED WORK</p>
+                    <h2>Projects &amp; <em>work</em></h2>
+                </div>
+                <p class="section-intro">Selected projects and professional work.</p>
+            </div>
+            <div class="project-grid" id="projects-grid"></div>
+        </div>
+    </section>
+
+
     <!-- EDUCATION SECTION -->
     <section class="section education" id="education">
 
@@ -581,7 +601,7 @@
 
             <div class="education-layout">
 
-                <div class="education-main">
+                <div class="education-main" id="education-main">
 
                     <article class="degree-card reveal">
 
@@ -656,7 +676,7 @@
                 </div>
 
 
-                <aside class="training-card reveal">
+                <aside class="training-card reveal" id="training-card">
 
                     <span class="training-icon">✦</span>
 
@@ -687,6 +707,20 @@
     </section>
 
 
+    <section class="section dynamic-section certifications-section" id="certifications" hidden>
+        <div class="container">
+            <div class="section-top reveal">
+                <div>
+                    <p class="eyebrow"><span></span>PROFESSIONAL DEVELOPMENT</p>
+                    <h2>Certificates &amp; <em>training</em></h2>
+                </div>
+                <p class="section-intro">Certifications and courses.</p>
+            </div>
+            <div class="certification-grid" id="certifications-grid"></div>
+        </div>
+    </section>
+
+
     <!-- SKILLS SECTION -->
     <section class="section skills">
 
@@ -711,7 +745,7 @@
             </div>
 
 
-            <div class="skills-content reveal">
+            <div class="skills-content reveal" id="skills-content">
 
                 <div class="skill-group">
 
@@ -795,7 +829,7 @@
                 </p>
 
 
-                <div class="contact-details">
+                <div class="contact-details" id="contact-details">
 
                     <a href="mailto:jawadquayyum260@gmail.com">
 
@@ -931,8 +965,8 @@
             <span class="brand-mark">JQ</span>
 
             <span class="brand-copy">
-                <strong>JAWAD QAYYUM</strong>
-                <small>ADVOCATE</small>
+                <strong id="footer-brand-name">JAWAD QAYYUM</strong>
+                <small id="footer-brand-designation">ADVOCATE</small>
             </span>
 
         </a>
@@ -949,7 +983,9 @@
             <a href="#about">About</a>
             <a href="#practice">Practice</a>
             <a href="#experience">Experience</a>
+            <a href="#projects" id="projects-footer-link" hidden>Projects</a>
             <a href="#education">Education</a>
+            <a href="#certifications" id="certifications-footer-link" hidden>Certificates</a>
             <a href="#contact">Contact</a>
         </div>
 
@@ -960,15 +996,16 @@
 
     </div>
 
+    <div class="container footer-social" id="social-links"></div>
 
     <div class="container footer-bottom">
 
         <span>
-            © <span id="year"></span> Jawad Qayyum. All rights reserved.
+            © <span id="year"></span> <span id="footer-name">Jawad Qayyum</span>. All rights reserved.
         </span>
 
         <span>
-            Based in Kotli, Azad Jammu & Kashmir
+            Based in <span id="footer-location">Kotli, Azad Jammu & Kashmir</span>
         </span>
 
     </div>

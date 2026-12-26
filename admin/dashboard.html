@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101d2c">
+    <title>Portfolio Dashboard | Jawad Qayyum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <header class="dashboard-header">
+        <a class="admin-brand" href="../index.html">
+            <span>JQ</span>
+            <strong>Jawad Qayyum <small>PORTFOLIO CMS</small></strong>
+        </a>
+        <div class="header-actions">
+            <span class="user-name" id="githubUser"></span>
+            <a class="secondary-btn" href="../index.html" target="_blank" rel="noopener">View site</a>
+            <button class="secondary-btn" id="logoutButton" type="button">Log out</button>
+        </div>
+    </header>
+
+    <main class="admin-shell">
+        <nav class="admin-sidebar" aria-label="Admin sections">
+            <p>MANAGE PORTFOLIO</p>
+            <button class="section-link active" data-section="overview">Overview</button>
+            <button class="section-link" data-section="profile">Profile</button>
+            <button class="section-link" data-section="about">About me</button>
+            <button class="section-link" data-section="skills">Skills</button>
+            <button class="section-link" data-section="experience">Experience</button>
+            <button class="section-link" data-section="projects">Projects</button>
+            <button class="section-link" data-section="education">Education</button>
+            <button class="section-link" data-section="certifications">Certifications</button>
+            <button class="section-link" data-section="social">Social links</button>
+            <button class="section-link" data-section="images">Image management</button>
+            <button class="section-link" data-section="resume">Resume</button>
+        </nav>
+
+        <div class="editor">
+            <div class="editor-heading">
+                <div>
+                    <p>GITHUB PAGES · CONTENTS API</p>
+                    <h1 id="sectionTitle">Overview</h1>
+                </div>
+                <span class="saving-indicator" id="savingIndicator">Saving to GitHub…</span>
+            </div>
+
+            <section class="panel-section active" data-panel="overview">
+                <h2>Portfolio overview</h2>
+                <p class="panel-intro">Changes are committed to the configured GitHub branch and then published by GitHub Pages.</p>
+                <div id="overviewGrid" class="overview-grid"></div>
+                <div class="security-dashboard">
+                    <strong>Credential safety</strong>
+                    <p>This browser-only admin cannot conceal its GitHub token from the active browser session. Use a repository-scoped fine-grained token with Contents read/write only, an expiration date, and sign out when finished. For stronger protection, move writes behind a free GitHub Actions workflow or a trusted OAuth broker.</p>
+                </div>
+            </section>
+
+            <section class="panel-section" data-panel="profile">
+                <h2>Profile management</h2>
+                <p class="panel-intro">These details appear across your existing portfolio.</p>
+                <div class="field-grid">
+                    <label class="field-label">Name<input id="profileName" required maxlength="120"></label>
+                    <label class="field-label">Designation<input id="profileDesignation" required maxlength="120"></label>
+                    <label class="field-label full">Introduction<textarea id="profileDescription" required maxlength="1200"></textarea></label>
+                    <label class="field-label">Email<input id="profileEmail" type="email" required maxlength="254"></label>
+                    <label class="field-label">Location<input id="profileLocation" required maxlength="160"></label>
+                    <label class="field-label">Phone number<input id="profilePhone" type="tel" maxlength="40"></label>
+                    <label class="field-label">Phone display text<input id="profilePhoneDisplay" maxlength="60"></label>
+                    <label class="field-label full">Profile image
+                        <span class="inline-controls"><input id="profileImage" maxlength="300" placeholder="assets/profile/photo.jpg"><button class="small-btn clear-file" data-input="profileImage" type="button">Remove</button></span>
+                        <span class="upload-chooser"><input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" data-upload-field="profileImage" data-folder="assets/profile"><span class="upload-hint">JPG, PNG, WebP or GIF · max 5 MB</span></span>
+                        <span class="upload-preview" data-preview="profileImage"></span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="panel-section" data-panel="about">
+                <h2>About me</h2>
+                <p class="panel-intro">The existing About section uses the heading, short introduction, and full biography below.</p>
+                <div class="field-grid">
+                    <label class="field-label full">Heading<textarea id="aboutHeading" rows="2" required maxlength="200"></textarea></label>
+                    <label class="field-label full">Description / short introduction<textarea id="aboutLarge" required maxlength="1200"></textarea></label>
+                    <label class="field-label full">Biography<textarea id="aboutBiography" rows="7" maxlength="5000"></textarea></label>
+                </div>
+            </section>
+
+            <section class="panel-section" data-panel="skills">
+                <h2>Skills management</h2>
+                <p class="panel-intro">Add or remove skills in each existing group.</p>
+                <div id="skillsEditor"></div>
+            </section>
+
+            <section class="panel-section" data-panel="experience">
+                <h2>Experience management</h2>
+                <p class="panel-intro">Add, edit, and remove experience entries. Company and position are stored separately.</p>
+                <div id="experienceManager"></div>
+            </section>
+
+            <section class="panel-section" data-panel="projects">
+                <h2>Projects management</h2>
+                <p class="panel-intro">No project details are prefilled. Add your own descriptions, technologies, links, and images.</p>
+                <div id="projectsManager"></div>
+            </section>
+
+            <section class="panel-section" data-panel="education">
+                <h2>Education management</h2>
+                <p class="panel-intro">Maintain degree, institution, duration, and description, along with existing academic details.</p>
+                <div id="educationManager"></div>
+            </section>
+
+            <section class="panel-section" data-panel="certifications">
+                <h2>Certifications management</h2>
+                <p class="panel-intro">Add certificate details and an optional repository image or certificate URL.</p>
+                <div id="certificationsManager"></div>
+                <div class="collection-toolbar"><h3>Courses &amp; training</h3><button class="small-btn" id="addTraining" type="button">Add course</button></div>
+                <div id="trainingManager" class="record-list"></div>
+            </section>
+
+            <section class="panel-section" data-panel="social">
+                <h2>Social links</h2>
+                <p class="panel-intro">Only valid HTTPS URLs are accepted. Empty links will not appear on the public portfolio.</p>
+                <div class="field-grid">
+                    <label class="field-label">GitHub<input id="socialGithub" type="url" placeholder="https://github.com/"></label>
+                    <label class="field-label">LinkedIn<input id="socialLinkedin" type="url" placeholder="https://linkedin.com/"></label>
+                    <label class="field-label">Facebook<input id="socialFacebook" type="url" placeholder="https://facebook.com/"></label>
+                </div>
+                <div class="collection-toolbar"><h3>Other profiles</h3><button class="small-btn" id="addSocial" type="button">Add profile</button></div>
+                <div id="otherSocials" class="record-list"></div>
+            </section>
+
+            <section class="panel-section" data-panel="images">
+                <h2>Image management</h2>
+                <p class="panel-intro">Upload images into the matching repository folder. Upload from a profile, project, or certification editor to automatically link the image to that item.</p>
+                <div class="editor-card">
+                    <p class="panel-intro">Supported image types: JPG, PNG, WebP and GIF, up to 5 MB each. Larger media should be hosted elsewhere to avoid repository bloat.</p>
+                    <div id="repositoryImages" class="record-list"></div>
+                </div>
+            </section>
+
+            <section class="panel-section" data-panel="resume">
+                <h2>Resume management</h2>
+                <p class="panel-intro">Use a PDF in the repository or provide an HTTPS download URL.</p>
+                <div class="field-grid">
+                    <label class="field-label full">Resume download URL<input id="resumeUrl" type="url" placeholder="https://…"></label>
+                    <label class="field-label full">Repository PDF
+                        <span class="inline-controls"><input id="resumeFile" maxlength="300" placeholder="assets/resume/resume.pdf"><button class="small-btn clear-file" data-input="resumeFile" type="button">Remove</button></span>
+                        <span class="upload-chooser"><input type="file" accept="application/pdf,.pdf" data-upload-field="resumeFile" data-folder="assets/resume"><span class="upload-hint">PDF only · max 10 MB</span></span>
+                        <span class="upload-preview" data-preview="resumeFile"></span>
+                    </label>
+                </div>
+            </section>
+
+            <div class="admin-footer">
+                <p id="saveStatus" class="save-status" role="status" aria-live="polite">Loading portfolio data…</p>
+                <button class="primary-btn" id="saveChanges" type="button" disabled>Save changes</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="github-api.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

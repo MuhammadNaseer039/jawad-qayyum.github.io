@@ -1,0 +1,160 @@
+{
+  "profile": {
+    "name": "Jawad Qayyum",
+    "designation": "Advocate",
+    "description": "I’m Jawad Qayyum, an Advocate committed to thoughtful legal work, clear communication and serving people with diligence and integrity.",
+    "profileImage": "",
+    "location": "Kotli, Azad Jammu and Kashmir",
+    "email": "jawadquayyum260@gmail.com",
+    "phone": "+923471543768",
+    "phoneDisplay": "+92 347 1543768"
+  },
+  "about": {
+    "heading": "Committed to people.\nGrounded in principle.",
+    "large": "I am a self-motivated and hardworking individual with strong communication skills and a positive approach to professional responsibilities.",
+    "description": "My professional background includes legal practice, human-rights advocacy, student counselling and public-service experience. I enjoy working with people from different ages and cultural backgrounds and welcome challenging assignments that require commitment, focus and responsibility.",
+    "biography": ""
+  },
+  "practice": [
+    {
+      "number": "01",
+      "icon": "§",
+      "title": "Legal Practice",
+      "description": "Professional experience as an Advocate with Sethi Law Chamber, associated with the District Bar Association Kotli.",
+      "foot": "CHAMBER EXPERIENCE"
+    },
+    {
+      "number": "02",
+      "icon": "⚖",
+      "title": "Legal Research",
+      "description": "Academic research focused on the misuse of blasphemy laws in Pakistan as part of the Bachelor of Laws programme.",
+      "foot": "ACADEMIC RESEARCH"
+    },
+    {
+      "number": "03",
+      "icon": "✳",
+      "title": "Human-Rights Advocacy",
+      "description": "One year of human-rights advocacy experience with LKD.Pvt Limited, UK, as listed in my professional history.",
+      "foot": "ADVOCACY EXPERIENCE"
+    },
+    {
+      "number": "04",
+      "icon": "◎",
+      "title": "Community & Public Service",
+      "description": "Experience in Civil Defense AJK and volunteer service with Pakistan Red Crescent / Red Cross.",
+      "foot": "PUBLIC SERVICE"
+    }
+  ],
+  "experience": [
+    {
+      "duration": "01 YEAR",
+      "type": "LEGAL PRACTICE",
+      "position": "Advocate",
+      "company": "Sethi Law Chamber",
+      "place": "District Bar Association Kotli · Kotli",
+      "description": "Legal professional experience with Sethi Law Chamber."
+    },
+    {
+      "duration": "02 YEARS",
+      "type": "EDUCATION & COUNSELLING",
+      "position": "Manager & Student Counselor",
+      "company": "MA Consultant · Kotli",
+      "place": "MA Consultant · Kotli",
+      "description": "Worked in a management and student-counselling role."
+    },
+    {
+      "duration": "01 YEAR",
+      "type": "HUMAN RIGHTS",
+      "position": "Human-Rights Advocacy",
+      "company": "LKD.Pvt Limited · UK",
+      "place": "LKD.Pvt Limited · UK",
+      "description": "Human-rights advocacy experience."
+    },
+    {
+      "duration": "02 YEARS",
+      "type": "PUBLIC SAFETY",
+      "position": "Post Warden",
+      "company": "Civil Defense AJK · Pakistan",
+      "place": "Civil Defense AJK · Pakistan",
+      "description": "Served in a post-warden role with Civil Defense AJK."
+    },
+    {
+      "duration": "01 YEAR",
+      "type": "VOLUNTEERING",
+      "position": "Volunteer",
+      "company": "Pakistan Red Crescent / Red Cross",
+      "place": "Pakistan Red Crescent / Red Cross",
+      "description": "Volunteer service with the humanitarian organisation."
+    }
+  ],
+  "education": [
+    {
+      "year": "2020—2025",
+      "tag": "LAW DEGREE",
+      "degree": "Bachelor of Laws (LLB — 5 Years)",
+      "institution": "University of Kotli AJ&K",
+      "cgpa": "3.38 / 4.0",
+      "percentage": "71.96%",
+      "marks": "6476 / 9000",
+      "research": "Misuse of Blasphemy Laws in Pakistan"
+    },
+    {
+      "year": "2017—2019",
+      "tag": "INTERMEDIATE",
+      "degree": "Intermediate — Pre-Engineering",
+      "institution": "AJK BISE Mirpur",
+      "result": "617 / 1100 marks"
+    },
+    {
+      "year": "2015—2017",
+      "tag": "MATRICULATION",
+      "degree": "Matriculation — Science",
+      "institution": "AJK BISE Mirpur",
+      "result": "776 / 1100 marks"
+    }
+  ],
+  "training": [
+    "Disaster Management",
+    "First Aid & Rescue Course",
+    "Workplace Safety & Emergency (HSE)"
+  ],
+  "projects": [],
+  "certifications": [],
+  "resume": {
+    "url": "",
+    "file": ""
+  },
+  "skills": {
+    "professional": [
+      "Communication",
+      "Interpersonal skills",
+      "Student counselling",
+      "Human-rights advocacy",
+      "Public service",
+      "Teamwork"
+    ],
+    "computer": [
+      "MS Word",
+      "MS PowerPoint",
+      "MS Excel",
+      "InPage",
+      "Internet browsing"
+    ],
+    "languages": [
+      {
+        "name": "Urdu",
+        "level": "Mother tongue"
+      },
+      {
+        "name": "English",
+        "level": "Other language"
+      }
+    ]
+  },
+  "social": {
+    "github": "",
+    "linkedin": "",
+    "facebook": "",
+    "other": []
+  }
+}
