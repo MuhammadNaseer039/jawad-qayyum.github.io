@@ -3,6 +3,7 @@
 (() => {
     const api = window.PortfolioGitHub;
     const config = window.PORTFOLIO_ADMIN_CONFIG;
+    const ui = window.PortfolioAdminUI;
     const status = document.getElementById("saveStatus");
     const saveButton = document.getElementById("saveChanges");
     const dashboard = document.querySelector(".admin-shell");
@@ -13,10 +14,14 @@
     let portfolioSha;
     let loadedJson;
     let currentUser;
+    let isSaving = false;
 
     function report(message, kind = "") {
         status.textContent = message;
         status.className = `save-status ${kind}`.trim();
+        if (kind === "success" || kind === "error") {
+            ui.showToast(message, kind);
+        }
     }
 
     function element(tag, className, text) {
@@ -54,7 +59,9 @@
             profileLocation: data.profile.location,
             profilePhone: data.profile.phone,
             profilePhoneDisplay: data.profile.phoneDisplay,
-            profileImage: data.profile.profileImage
+            profileImage: data.profile.profileImage,
+            profileHeroImage: data.profile.heroImage,
+            profileHeroImageAlt: data.profile.heroImageAlt
         };
         Object.entries(values).forEach(([id, value]) => {
             document.getElementById(id).value = value || "";
@@ -69,6 +76,7 @@
         document.getElementById("resumeUrl").value = data.resume.url || "";
         document.getElementById("resumeFile").value = data.resume.file || "";
         updatePreview("profileImage", data.profile.profileImage);
+        updatePreview("profileHeroImage", data.profile.heroImage);
         updatePreview("resumeFile", data.resume.file);
     }
 
@@ -81,12 +89,16 @@
             profileLocation: "location",
             profilePhone: "phone",
             profilePhoneDisplay: "phoneDisplay",
-            profileImage: "profileImage"
+            profileImage: "profileImage",
+            profileHeroImage: "heroImage",
+            profileHeroImageAlt: "heroImageAlt"
         };
         Object.entries(profileBindings).forEach(([id, key]) => {
             document.getElementById(id).addEventListener("input", event => {
                 data.profile[key] = event.target.value.trim();
-                if (key === "profileImage") updatePreview(id, event.target.value);
+                if (key === "profileImage" || key === "heroImage") {
+                    updatePreview(id, event.target.value);
+                }
             });
         });
         const aboutBindings = {
@@ -200,11 +212,36 @@
                 edit.addEventListener("click", () => openForm(index));
                 const remove = element("button", "danger-btn", "Delete");
                 remove.type = "button";
-                remove.addEventListener("click", () => {
-                    if (!window.confirm("Delete this entry? The change is committed only when you save.")) return;
+                remove.addEventListener("click", async () => {
+                    const confirmed = await ui.showConfirm(
+                        "Delete this entry?",
+                        "This removes the entry from your pending edits. Save changes to publish the deletion.",
+                        { icon: "!", confirmLabel: "Delete entry", destructive: true }
+                    );
+                    if (!confirmed) return;
                     records.splice(index, 1);
                     drawList();
+                    ui.showToast("Entry removed from your pending edits.", "info");
                 });
+                if (collectionKey === "slider") {
+                    const moveUp = element("button", "small-btn", "↑");
+                    moveUp.type = "button";
+                    moveUp.disabled = index === 0;
+                    moveUp.setAttribute("aria-label", "Move slide up");
+                    moveUp.addEventListener("click", () => {
+                        [records[index - 1], records[index]] = [records[index], records[index - 1]];
+                        drawList();
+                    });
+                    const moveDown = element("button", "small-btn", "↓");
+                    moveDown.type = "button";
+                    moveDown.disabled = index === records.length - 1;
+                    moveDown.setAttribute("aria-label", "Move slide down");
+                    moveDown.addEventListener("click", () => {
+                        [records[index], records[index + 1]] = [records[index + 1], records[index]];
+                        drawList();
+                    });
+                    actions.append(moveUp, moveDown);
+                }
                 actions.append(edit, remove);
                 card.append(main, actions);
                 list.append(card);
@@ -296,12 +333,15 @@
         const pathInput = document.createElement("input");
         pathInput.name = field.key;
         pathInput.value = value;
+        pathInput.required = Boolean(field.required);
         pathInput.placeholder = `assets/${field.folder}/image.jpg`;
         const controls = element("span", "inline-controls");
         controls.append(pathInput);
         const clear = element("button", "small-btn", "Remove");
         clear.type = "button";
-        clear.addEventListener("click", () => clearMedia(pathInput, null));
+        clear.addEventListener("click", () => {
+            clearMedia(pathInput, null).catch(error => report(error.message, "error"));
+        });
         controls.append(clear);
         const chooser = element("span", "upload-chooser");
         const fileInput = document.createElement("input");
@@ -348,16 +388,22 @@
         return paths;
     }
 
-    function clearMedia(input, preview) {
+    async function clearMedia(input, preview) {
         const path = input.value.trim();
         if (path.startsWith("assets/")) {
-            if (!window.confirm(`Stage ${path} for deletion from the repository?`)) return;
+            const confirmed = await ui.showConfirm(
+                "Remove this media file?",
+                `Stage ${path} for deletion from the repository? The deletion will be published only after you save.`,
+                { icon: "!", confirmLabel: "Remove file", destructive: true }
+            );
+            if (!confirmed) return;
             pendingUploads.delete(path);
             pendingDeletions.add(path);
         }
         input.value = "";
         input.dispatchEvent(new Event("input", { bubbles: true }));
         if (preview) preview.replaceChildren();
+        ui.showToast("Media removal staged. Save changes to publish it.", "info");
     }
 
     function extensionOf(filename) {
@@ -395,7 +441,12 @@
         if (extensionOf(path) !== extension) {
             if (currentPath.startsWith(`${folder}/`)) {
                 const nextPath = `${path.replace(/\.[^.]+$/, "")}.${extension}`;
-                if (!window.confirm(`The selected file is .${extension}, but the current path uses a different file type. Use ${nextPath} instead?`)) return;
+                const confirmed = await ui.showConfirm(
+                    "Use a new file name?",
+                    `The selected file is .${extension}, but the current path uses a different file type. Use ${nextPath} instead?`,
+                    { icon: "!", confirmLabel: "Use new name" }
+                );
+                if (!confirmed) return;
                 replacedPath = currentPath;
                 path = nextPath;
             } else {
@@ -403,13 +454,33 @@
             }
         }
         const existingStage = pendingUploads.get(path);
-        if (existingStage && !window.confirm(`Replace the staged file ${path}?`)) return;
+        if (existingStage) {
+            const confirmed = await ui.showConfirm(
+                "Replace staged file?",
+                `Replace ${path} that is already waiting to be saved?`,
+                { icon: "!", confirmLabel: "Replace file" }
+            );
+            if (!confirmed) return;
+        }
         let existing = existingStage ? { sha: existingStage.expectedSha } : null;
         if (!existingStage) {
-            const files = await api.listAssets();
+            ui.showLoader("Checking the repository for an existing file...");
+            let files;
+            try {
+                files = await api.listAssets();
+            } finally {
+                ui.hideLoader();
+            }
             existing = files.find(item => item.path === path) || null;
         }
-        if (existing && !window.confirm(`${path} already exists. Replace it?`)) return;
+        if (existing) {
+            const confirmed = await ui.showConfirm(
+                "Replace an existing file?",
+                `${path} already exists in the repository. Replacing it will be included in your next save.`,
+                { icon: "!", confirmLabel: "Replace file" }
+            );
+            if (!confirmed) return;
+        }
 
         if (replacedPath) {
             pendingDeletions.add(replacedPath);
@@ -457,9 +528,16 @@
                 const remove = element("button", "", "×");
                 remove.type = "button";
                 remove.setAttribute("aria-label", `Delete ${skill}`);
-                remove.addEventListener("click", () => {
+                remove.addEventListener("click", async () => {
+                    const confirmed = await ui.showConfirm(
+                        "Delete this skill?",
+                        `Remove “${skill}” from your pending edits?`,
+                        { icon: "!", confirmLabel: "Delete skill", destructive: true }
+                    );
+                    if (!confirmed) return;
                     data.skills[key].splice(index, 1);
                     buildSkillsEditor();
+                    ui.showToast("Skill removed from your pending edits.", "info");
                 });
                 chip.append(edit, remove);
                 list.append(chip);
@@ -493,12 +571,19 @@
             const actions = element("div", "record-actions");
             const edit = element("button", "small-btn", "Edit");
             edit.type = "button";
-            edit.addEventListener("click", () => editLanguage(index, language));
+            edit.addEventListener("click", () => editLanguage(index, language, row));
             const remove = element("button", "danger-btn", "Delete");
             remove.type = "button";
-            remove.addEventListener("click", () => {
+            remove.addEventListener("click", async () => {
+                const confirmed = await ui.showConfirm(
+                    "Delete this language?",
+                    `Remove ${language.name} from your pending edits?`,
+                    { icon: "!", confirmLabel: "Delete language", destructive: true }
+                );
+                if (!confirmed) return;
                 data.skills.languages.splice(index, 1);
                 buildSkillsEditor();
+                ui.showToast("Language removed from your pending edits.", "info");
             });
             actions.append(edit, remove);
             row.append(copy, actions);
@@ -543,13 +628,32 @@
         input.focus();
     }
 
-    function editLanguage(index, value) {
-        const updated = window.prompt("Language name:", value.name);
-        if (updated === null || !updated.trim()) return;
-        const level = window.prompt("Proficiency:", value.level);
-        if (level === null || !level.trim()) return;
-        data.skills.languages[index] = { name: updated.trim(), level: level.trim() };
-        buildSkillsEditor();
+    function editLanguage(index, value, row) {
+        const form = element("form", "skill-add skill-edit-form");
+        const name = document.createElement("input");
+        name.value = value.name;
+        name.placeholder = "Language";
+        name.required = true;
+        const level = document.createElement("input");
+        level.value = value.level;
+        level.placeholder = "Proficiency";
+        level.required = true;
+        const save = element("button", "small-btn", "Save");
+        save.type = "submit";
+        const cancel = element("button", "secondary-btn", "Cancel");
+        cancel.type = "button";
+        cancel.addEventListener("click", buildSkillsEditor);
+        form.append(name, level, save, cancel);
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            if (!form.reportValidity()) return;
+            data.skills.languages[index] = {
+                name: name.value.trim(),
+                level: level.value.trim()
+            };
+            buildSkillsEditor();
+        });
+        row.replaceChildren(form);
     }
 
     function setupCollectionEditors() {
@@ -609,6 +713,15 @@
             ],
             item => ({ primary: item.title || "Certification", secondary: [item.issuer, item.issueDate].filter(Boolean).join(" · ") })
         );
+        collectionManager(
+            "sliderManager",
+            "slider",
+            [
+                { key: "image", label: "Background image", media: true, folder: "slider", required: true },
+                { key: "alt", label: "Image description", required: true, full: true, maxlength: 200 }
+            ],
+            item => ({ primary: item.alt || "Background slide", secondary: item.image || "" })
+        );
     }
 
     function setupSocialProfiles() {
@@ -630,9 +743,16 @@
                 save.type = "submit";
                 const remove = element("button", "danger-btn", "Delete");
                 remove.type = "button";
-                remove.addEventListener("click", () => {
+                remove.addEventListener("click", async () => {
+                    const confirmed = await ui.showConfirm(
+                        "Delete this social profile?",
+                        `Remove ${profile.name || "this profile"} from your pending edits?`,
+                        { icon: "!", confirmLabel: "Delete profile", destructive: true }
+                    );
+                    if (!confirmed) return;
                     data.social.other.splice(index, 1);
                     draw();
+                    ui.showToast("Social profile removed from your pending edits.", "info");
                 });
                 form.append(name, url, save, remove);
                 form.addEventListener("submit", event => {
@@ -669,9 +789,16 @@
                 save.type = "submit";
                 const remove = element("button", "danger-btn", "Delete");
                 remove.type = "button";
-                remove.addEventListener("click", () => {
+                remove.addEventListener("click", async () => {
+                    const confirmed = await ui.showConfirm(
+                        "Delete this course?",
+                        `Remove “${course}” from your pending edits?`,
+                        { icon: "!", confirmLabel: "Delete course", destructive: true }
+                    );
+                    if (!confirmed) return;
                     data.training.splice(index, 1);
                     draw();
+                    ui.showToast("Course removed from your pending edits.", "info");
                 });
                 form.append(input, save, remove);
                 form.addEventListener("submit", event => {
@@ -694,6 +821,7 @@
     async function loadImageList() {
         const root = document.getElementById("repositoryImages");
         root.replaceChildren(element("div", "empty-state", "Loading repository images…"));
+        ui.showLoader("Refreshing repository images...");
         try {
             const files = await api.listAssets();
             root.replaceChildren();
@@ -723,17 +851,25 @@
                         report("This image is still used by portfolio content. Remove its reference first.", "error");
                         return;
                     }
-                    if (window.confirm(`Stage ${file.path} for deletion?`)) {
+                    ui.showConfirm(
+                        "Delete this image?",
+                        `Stage ${file.path} for deletion from the repository?`,
+                        { icon: "!", confirmLabel: "Delete image", destructive: true }
+                    ).then(confirmed => {
+                        if (!confirmed) return;
                         pendingDeletions.add(file.path);
                         root.removeChild(row);
                         report("Image deletion staged. Save changes to commit it.", "");
-                    }
+                    });
                 });
                 row.append(main, remove);
                 root.append(row);
             });
         } catch (error) {
             root.replaceChildren(element("div", "empty-state", error.message));
+            ui.showToast(error.message, "error");
+        } finally {
+            ui.hideLoader();
         }
     }
 
@@ -741,7 +877,8 @@
         document.querySelectorAll(".clear-file").forEach(button => {
             button.addEventListener("click", () => {
                 const input = document.getElementById(button.dataset.input);
-                clearMedia(input, document.querySelector(`[data-preview="${button.dataset.input}"]`));
+                clearMedia(input, document.querySelector(`[data-preview="${button.dataset.input}"]`))
+                    .catch(error => report(error.message, "error"));
             });
         });
         document.querySelectorAll("[data-upload-field]").forEach(input => {
@@ -784,20 +921,43 @@
         }
         const mediaPaths = [
             data.profile.profileImage,
+            data.profile.heroImage,
             ...data.projects.map(item => item.image),
             ...data.certifications.map(item => item.image),
+            ...data.slider.map(item => item.image),
             data.resume.file
         ].filter(value => value && !/^https:\/\//i.test(value));
         mediaPaths.forEach(path => {
             if (
-                !/^assets\/(profile|projects|certificates|resume)\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(path) ||
+                !/^assets\/(profile|projects|certificates|slider|resume)\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(path) ||
                 path.includes("..")
             ) {
                 throw new Error(`Invalid repository asset path: ${path}`);
             }
         });
+        const imagePaths = [
+            ["Profile image", data.profile.profileImage],
+            ["Hero card image", data.profile.heroImage],
+            ...data.projects.map(item => ["Project image", item.image]),
+            ...data.certifications.map(item => ["Certificate image", item.image]),
+            ...data.slider.map(item => ["Hero background image", item.image])
+        ];
+        imagePaths.forEach(([label, path]) => {
+            if (path && !/^https:\/\//i.test(path) && !/\.(jpe?g|png|webp|gif)$/i.test(path)) {
+                throw new Error(`${label} must be a JPG, PNG, WebP, or GIF image.`);
+            }
+        });
         if (data.resume.file && !/\.pdf$/i.test(data.resume.file)) {
             throw new Error("The repository resume file must be a PDF.");
+        }
+        const incompleteSlide = data.slider.find(item =>
+            !String(item.image || "").trim() || !String(item.alt || "").trim()
+        );
+        if (incompleteSlide) {
+            throw new Error("Every hero background slide needs an image and an image description.");
+        }
+        if (data.profile.heroImage && !String(data.profile.heroImageAlt || "").trim()) {
+            throw new Error("Add an image description for the hero card picture.");
         }
         [data.social.github, data.social.linkedin, data.social.facebook,
             ...data.social.other.map(item => item.url),
@@ -836,7 +996,9 @@
     }
 
     async function saveChanges() {
-        if (saveButton.disabled) return;
+        if (isSaving || saveButton.disabled) return;
+        isSaving = true;
+        saveButton.disabled = true;
         try {
             validateData();
             const portfolioContent = JSON.stringify(data, null, 2);
@@ -844,12 +1006,31 @@
                 report("There are no changes to save.", "success");
                 return;
             }
-            saveButton.disabled = true;
             dashboard.classList.add("saving");
-            report("Saving changes to GitHub…");
+            ui.showLoader("Fetching portfolio data...");
+            report("Checking for the latest portfolio version…");
+
+            const latest = await api.getLatestPortfolio();
+            if (latest.portfolio.sha !== portfolioSha) {
+                status.textContent = "GitHub has a newer portfolio version.";
+                status.className = "save-status error";
+                if (await ui.showConflict(
+                    "Another update changed portfolio.json after this dashboard was opened."
+                )) {
+                    ui.showLoader("Fetching the latest portfolio data...");
+                    window.location.reload();
+                }
+                return;
+            }
 
             const updates = [];
+            let imageIndex = 0;
             for (const [path, staged] of pendingUploads) {
+                imageIndex += 1;
+                const mediaType = path.toLowerCase().endsWith(".pdf")
+                    ? "resume PDF"
+                    : "image";
+                ui.updateLoader(`Preparing ${mediaType} ${imageIndex} of ${pendingUploads.size}...`);
                 updates.push({
                     path,
                     content: await fileToBase64(staged.file),
@@ -857,21 +1038,28 @@
                     expectedSha: staged.expectedSha
                 });
             }
+            const firstUpload = pendingUploads.keys().next().value;
+            ui.updateLoader(firstUpload
+                ? firstUpload.toLowerCase().endsWith(".pdf")
+                    ? "Uploading your resume PDF..."
+                    : "Uploading image..."
+                : "Saving your changes..."
+            );
             const commit = await api.commitFiles({
                 commitMessage: "Update portfolio content",
                 portfolioContent,
                 updates,
                 deletions: [...pendingDeletions],
-                portfolioSha
+                portfolioSha: latest.portfolio.sha,
+                onProgress: message => ui.updateLoader(message)
             });
             const savedPortfolio = await api.getFile(config.portfolioPath, commit.sha);
             portfolioSha = savedPortfolio.sha;
-            loadedJson = JSON.stringify(JSON.parse(savedPortfolio.text), null, 2);
-            data = JSON.parse(savedPortfolio.text);
+            loadedJson = portfolioContent;
             pendingUploads.clear();
             pendingDeletions.clear();
-                objectUrls.forEach(url => URL.revokeObjectURL(url));
-                objectUrls.clear();
+            objectUrls.forEach(url => URL.revokeObjectURL(url));
+            objectUrls.clear();
             report(`Saved in commit ${commit.sha.slice(0, 7)}. GitHub Pages will publish the update shortly.`, "success");
             renderOverview();
             buildSkillsEditor();
@@ -881,10 +1069,21 @@
                 window.location.replace("index.html");
                 return;
             }
-            report(error.message, "error");
+            if (error.code === "CONFLICT") {
+                status.textContent = error.message;
+                status.className = "save-status error";
+                if (await ui.showConflict(error.message)) {
+                    ui.showLoader("Fetching the latest portfolio data...");
+                    window.location.reload();
+                }
+            } else {
+                report(error.message, "error");
+            }
         } finally {
             dashboard.classList.remove("saving");
-            saveButton.disabled = false;
+            ui.hideLoader();
+            isSaving = false;
+            saveButton.disabled = !data;
         }
     }
 
@@ -904,7 +1103,18 @@
     }
 
     async function initialize() {
-        document.getElementById("logoutButton").addEventListener("click", () => {
+        ui.showLoader("Loading your dashboard...");
+        document.getElementById("logoutButton").addEventListener("click", async event => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            const confirmed = await ui.showConfirm(
+                "Log out of portfolio admin?",
+                "Your token will be removed from this browser tab and unsaved edits will be lost.",
+                { icon: "↗", confirmLabel: "Log out", destructive: true }
+            );
+            button.disabled = false;
+            if (!confirmed) return;
+            ui.showLoader("Signing out...");
             api.clearToken();
             objectUrls.forEach(URL.revokeObjectURL);
             window.location.replace("index.html");
@@ -916,6 +1126,7 @@
         connectNavigation();
 
         try {
+            ui.updateLoader("Fetching portfolio data...");
             const session = await api.validateSession();
             currentUser = session.user;
             document.getElementById("githubUser").textContent = `Signed in as ${currentUser.login}`;
@@ -934,6 +1145,7 @@
                     languages: Array.isArray(parsed.skills?.languages) ? parsed.skills.languages : []
                 },
                 experience: Array.isArray(parsed.experience) ? parsed.experience : [],
+                slider: Array.isArray(parsed.slider) ? parsed.slider : [],
                 education: Array.isArray(parsed.education) ? parsed.education : [],
                 projects: Array.isArray(parsed.projects) ? parsed.projects : [],
                 certifications: Array.isArray(parsed.certifications) ? parsed.certifications : [],
@@ -965,6 +1177,8 @@
             if (!sessionStorage.getItem(window.PORTFOLIO_ADMIN_SESSION_KEY)) {
                 window.setTimeout(() => window.location.replace("index.html"), 1600);
             }
+        } finally {
+            ui.hideLoader();
         }
     }
 

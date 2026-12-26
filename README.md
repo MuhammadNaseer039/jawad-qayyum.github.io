@@ -15,6 +15,7 @@ admin/
   dashboard.html
   admin.css
   admin.js
+  admin-ui.js
   dashboard.js
   config.js
   github-api.js
@@ -22,6 +23,7 @@ assets/
   profile/
   projects/
   certificates/
+  slider/
   resume/
 ```
 
@@ -48,11 +50,13 @@ The admin checks the GitHub account name, repository push access, branch access,
 
 1. Deploy the project to GitHub Pages and open `/admin/`.
 2. Paste the fine-grained token into the login field. The token is stored only in `sessionStorage` for this browser tab/session and is cleared on logout or invalid-token response.
-3. Edit profile, About, skills, experience, projects, education, certifications, social profiles, images, and resume.
-4. Select **Save changes** to create a Git commit on the configured branch. GitHub Pages publishes the commit after its normal deployment delay.
+3. Edit profile, About, skills, experience, projects, education, certifications, social profiles, images, and resume. Use **Admin → Hero images** to upload or replace the image inside the profile card, and to add, edit, remove, or reorder the full-width homepage background slides. Each slide needs an image and an accessible description.
+4. Select **Save changes** to fetch the latest portfolio file and SHA before creating a Git commit on the configured branch. If another portfolio update is detected, choose **Reload Latest** to discard pending edits and load the newer version, or **Cancel** to keep editing without saving. A branch update that happens during publishing is also rejected rather than overwritten.
 5. Log out when finished.
 
 Images selected in a profile, project, certificate, or resume editor are previewed and staged. Save commits the file and the portfolio JSON together. Supported images are JPG, PNG, WebP, and GIF up to 5 MB. Resume PDFs are limited to 10 MB. Existing-path replacement requires confirmation; stale file or portfolio SHA conflicts are rejected rather than overwritten. Remove an image reference before deleting a still-used asset.
+
+The homepage hero starts with four optimized demo photos stored locally in `assets/slider/` (downloaded from Unsplash, whose standard license permits reuse); it makes no remote image requests. Manage the slide list from **Admin → Hero images**; new uploads are stored in `assets/slider/`. The separate profile-card picture is optional and stored in `assets/profile/`; when it is unset or unavailable, the existing scales illustration remains visible. The carousel pauses on hover and keyboard focus, supports manual controls, and respects reduced-motion preferences.
 
 ## Security limitations
 
