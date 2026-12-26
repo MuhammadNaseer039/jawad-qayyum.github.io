@@ -194,6 +194,23 @@
             }, { once: true });
         }
 
+        const heroFeature = document.getElementById("hero-feature-image");
+        const scales = document.querySelector(".scales");
+        const artCard = heroFeature?.closest(".art-card");
+        const heroFeatureSource = assetUrl(profile.heroImage);
+        if (heroFeature && scales && artCard && heroFeatureSource) {
+            heroFeature.src = heroFeatureSource;
+            heroFeature.alt = profile.heroImageAlt || `${profile.name} profile card image`;
+            heroFeature.hidden = false;
+            scales.hidden = true;
+            artCard.classList.add("has-feature-image");
+            heroFeature.addEventListener("error", () => {
+                heroFeature.hidden = true;
+                scales.hidden = false;
+                artCard.classList.remove("has-feature-image");
+            }, { once: true });
+        }
+
         if (profile.email) contactEmail = profile.email;
         const details = document.getElementById("contact-details");
         if (details) {
@@ -475,6 +492,164 @@
         link.hidden = false;
     }
 
+    function renderCarousel(items) {
+        const carousel = document.getElementById("portfolio-carousel");
+        const hero = carousel?.closest(".hero");
+        const track = carousel?.querySelector(".hero-background-slides");
+        const dots = hero?.querySelector(".carousel-dots");
+        const controls = hero?.querySelector(".hero-slider-controls");
+        const arrows = hero?.querySelectorAll(".carousel-arrow");
+        if (!carousel || !track || !dots || !controls || !arrows || !Array.isArray(items)) return;
+
+        track.replaceChildren();
+        const slides = items.filter(item => item && typeof item === "object" && assetUrl(item.image));
+        slides.forEach((item, index) => {
+            const slide = node("article", `hero-background-slide${index === 0 ? " is-active" : ""}`);
+            slide.setAttribute("role", "group");
+            slide.setAttribute("aria-roledescription", "slide");
+            slide.setAttribute("aria-label", `${index + 1} of ${slides.length}`);
+            slide.setAttribute("aria-hidden", String(index !== 0));
+            const image = node("img");
+            image.src = assetUrl(item.image);
+            image.alt = typeof item.alt === "string" ? item.alt : "";
+            image.loading = index === 0 ? "eager" : "lazy";
+            image.decoding = "async";
+            if (index === 0) image.fetchPriority = "high";
+            slide.append(image);
+            track.append(slide);
+        });
+
+        dots.replaceChildren();
+        slides.forEach((item, index) => {
+            const dot = node("button", `carousel-dot${index === 0 ? " is-active" : ""}`);
+            dot.type = "button";
+            dot.setAttribute("aria-label", `Show slide ${index + 1}`);
+            if (index === 0) dot.setAttribute("aria-current", "true");
+            dots.append(dot);
+        });
+        carousel.hidden = slides.length === 0;
+        controls.hidden = slides.length === 0;
+        arrows.forEach(arrow => {
+            arrow.hidden = slides.length === 0;
+        });
+    }
+
+    function initCarousel() {
+        const carousel = document.getElementById("portfolio-carousel");
+        const hero = carousel?.closest(".hero");
+        if (!carousel || !hero) return;
+        const slides = [...carousel.querySelectorAll(".hero-background-slide")];
+        if (!slides.length || carousel.hidden) return;
+        const dots = [...hero.querySelectorAll(".carousel-dot")];
+        const pauseButton = hero.querySelector(".carousel-play-toggle");
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let activeIndex = 0;
+        let timer;
+        let hovered = false;
+        let focused = false;
+        let manuallyPaused = false;
+
+        function stopTimer() {
+            window.clearInterval(timer);
+            timer = undefined;
+        }
+
+        function updatePauseButton() {
+            const prefersReducedMotion = reducedMotion.matches;
+            const paused = manuallyPaused || prefersReducedMotion;
+            pauseButton.textContent = prefersReducedMotion ? "—" : paused ? "▶" : "Ⅱ";
+            pauseButton.disabled = prefersReducedMotion;
+            pauseButton.setAttribute("aria-pressed", String(manuallyPaused));
+            pauseButton.setAttribute(
+                "aria-label",
+                prefersReducedMotion
+                    ? "Automatic slideshow is disabled by your reduced motion setting"
+                    : paused ? "Resume automatic slideshow" : "Pause automatic slideshow"
+            );
+        }
+
+        function showSlide(index) {
+            activeIndex = (index + slides.length) % slides.length;
+            slides.forEach((slide, slideIndex) => {
+                const active = slideIndex === activeIndex;
+                slide.classList.toggle("is-active", active);
+                slide.setAttribute("aria-hidden", String(!active));
+                slide.setAttribute("aria-label", `${slideIndex + 1} of ${slides.length}`);
+            });
+            dots.forEach((dot, dotIndex) => {
+                const active = dotIndex === activeIndex;
+                dot.classList.toggle("is-active", active);
+                if (active) dot.setAttribute("aria-current", "true");
+                else dot.removeAttribute("aria-current");
+            });
+        }
+
+        function startTimer() {
+            stopTimer();
+            if (
+                slides.length < 2 ||
+                manuallyPaused ||
+                reducedMotion.matches ||
+                hovered ||
+                focused ||
+                document.hidden
+            ) return;
+            timer = window.setInterval(() => showSlide(activeIndex + 1), 8000);
+        }
+
+        hero.querySelector(".carousel-previous").addEventListener("click", () => {
+            showSlide(activeIndex - 1);
+            startTimer();
+        });
+        hero.querySelector(".carousel-next").addEventListener("click", () => {
+            showSlide(activeIndex + 1);
+            startTimer();
+        });
+        dots.forEach((dot, index) => {
+            dot.addEventListener("click", () => {
+                showSlide(index);
+                startTimer();
+            });
+        });
+        pauseButton.addEventListener("click", () => {
+            manuallyPaused = !manuallyPaused;
+            updatePauseButton();
+            startTimer();
+        });
+        hero.addEventListener("pointerenter", () => {
+            hovered = true;
+            stopTimer();
+        });
+        hero.addEventListener("pointerleave", () => {
+            hovered = false;
+            startTimer();
+        });
+        hero.addEventListener("focusin", () => {
+            focused = true;
+            stopTimer();
+        });
+        hero.addEventListener("focusout", event => {
+            if (!hero.contains(event.relatedTarget)) {
+                focused = false;
+                startTimer();
+            }
+        });
+        document.addEventListener("visibilitychange", startTimer);
+        const handleMotionChange = () => {
+            updatePauseButton();
+            startTimer();
+        };
+        if (typeof reducedMotion.addEventListener === "function") {
+            reducedMotion.addEventListener("change", handleMotionChange);
+        } else if (typeof reducedMotion.addListener === "function") {
+            reducedMotion.addListener(handleMotionChange);
+        }
+
+        showSlide(0);
+        updatePauseButton();
+        startTimer();
+    }
+
     async function loadPortfolioData() {
         const source = new URL("./data/portfolio.json", siteRoot);
         source.searchParams.set("v", String(Date.now()));
@@ -492,8 +667,11 @@
             renderCertifications(data.certifications);
             renderSocial(data.social || {});
             renderResume(data.resume || {});
+            if (Array.isArray(data.slider)) renderCarousel(data.slider);
         } catch (error) {
             console.error("Portfolio content could not be loaded; built-in page content remains visible.", error);
+        } finally {
+            initCarousel();
         }
     }
 

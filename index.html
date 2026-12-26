@@ -98,6 +98,50 @@
     <section class="hero" id="home">
 
         <div class="hero-pattern"></div>
+        <div class="hero-background-slider" id="portfolio-carousel"
+             role="region" aria-roledescription="carousel" aria-label="Portfolio background images">
+            <div class="hero-background-slides">
+                <article class="hero-background-slide is-active" role="group"
+                         aria-roledescription="slide" aria-label="1 of 4" aria-hidden="false">
+                    <img src="assets/slider/developer-desk.jpg"
+                         alt="Laptop, keyboard, and notebook on a developer's workspace"
+                         loading="eager" fetchpriority="high" decoding="async">
+                </article>
+                <article class="hero-background-slide" role="group" aria-roledescription="slide"
+                         aria-label="2 of 4" aria-hidden="true">
+                    <img src="assets/slider/team-collaboration.jpg"
+                         alt="Colleagues collaborating around a laptop" loading="lazy" decoding="async">
+                </article>
+                <article class="hero-background-slide" role="group" aria-roledescription="slide"
+                         aria-label="3 of 4" aria-hidden="true">
+                    <img src="assets/slider/laptop-workspace.jpg"
+                         alt="A laptop and tablet ready for focused digital work"
+                         loading="lazy" decoding="async">
+                </article>
+                <article class="hero-background-slide" role="group" aria-roledescription="slide"
+                         aria-label="4 of 4" aria-hidden="true">
+                    <img src="assets/slider/modern-office.jpg"
+                         alt="A bright modern office with desks and workstations"
+                         loading="lazy" decoding="async">
+                </article>
+            </div>
+            <div class="hero-background-shade" aria-hidden="true"></div>
+        </div>
+        <button class="carousel-arrow carousel-previous" type="button"
+                aria-label="Show previous background image">‹</button>
+        <button class="carousel-arrow carousel-next" type="button"
+                aria-label="Show next background image">›</button>
+        <div class="hero-slider-controls" role="group" aria-label="Background slideshow controls">
+            <button class="carousel-play-toggle" type="button"
+                    aria-label="Pause automatic slideshow" aria-pressed="false">Ⅱ</button>
+            <div class="carousel-dots" role="group" aria-label="Choose a background image">
+                <button class="carousel-dot is-active" type="button" aria-label="Show slide 1"
+                        aria-current="true"></button>
+                <button class="carousel-dot" type="button" aria-label="Show slide 2"></button>
+                <button class="carousel-dot" type="button" aria-label="Show slide 3"></button>
+                <button class="carousel-dot" type="button" aria-label="Show slide 4"></button>
+            </div>
+        </div>
 
         <div class="container hero-grid">
 
@@ -155,6 +199,8 @@
                         <span>JQ</span>
                         <span>PROFILE / 01</span>
                     </div>
+
+                    <img id="hero-feature-image" class="hero-feature-image" alt="" hidden>
 
                     <svg class="scales"
                          viewBox="0 0 300 310"
@@ -275,7 +321,6 @@
         </div>
 
     </section>
-
 
     <!-- AREAS OF EXPERIENCE -->
     <section class="section practice" id="practice">

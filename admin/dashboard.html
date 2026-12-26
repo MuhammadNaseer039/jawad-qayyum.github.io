@@ -29,6 +29,7 @@
             <p>MANAGE PORTFOLIO</p>
             <button class="section-link active" data-section="overview">Overview</button>
             <button class="section-link" data-section="profile">Profile</button>
+            <button class="section-link" data-section="heroMedia">Hero images</button>
             <button class="section-link" data-section="about">About me</button>
             <button class="section-link" data-section="skills">Skills</button>
             <button class="section-link" data-section="experience">Experience</button>
@@ -75,6 +76,29 @@
                         <span class="upload-chooser"><input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" data-upload-field="profileImage" data-folder="assets/profile"><span class="upload-hint">JPG, PNG, WebP or GIF · max 5 MB</span></span>
                         <span class="upload-preview" data-preview="profileImage"></span>
                     </label>
+                </div>
+            </section>
+
+            <section class="panel-section" data-panel="heroMedia">
+                <h2>Hero image management</h2>
+                <p class="panel-intro">Change the full-width hero background slideshow and the picture inside the scales card. Uploads are saved to this repository when you select Save changes.</p>
+                <div class="editor-card">
+                    <h3>Picture inside the profile card</h3>
+                    <div class="field-grid">
+                        <label class="field-label full">Card image path
+                            <span class="inline-controls"><input id="profileHeroImage" maxlength="300" placeholder="assets/profile/hero-card.jpg"><button class="small-btn clear-file" data-input="profileHeroImage" type="button">Remove</button></span>
+                            <span class="upload-chooser"><input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" data-upload-field="profileHeroImage" data-folder="assets/profile"><span class="upload-hint">JPG, PNG, WebP or GIF · max 5 MB</span></span>
+                            <span class="upload-preview" data-preview="profileHeroImage"></span>
+                        </label>
+                        <label class="field-label full">Image description for accessibility<input id="profileHeroImageAlt" maxlength="200" placeholder="Describe the picture"></label>
+                    </div>
+                </div>
+                <div class="editor-card hero-slider-editor">
+                    <div class="collection-toolbar">
+                        <h3>Full-width background slides</h3>
+                    </div>
+                    <p class="panel-intro">Add, edit, remove, or reorder the pictures behind the homepage introduction. Each slide needs an image and a short image description.</p>
+                    <div id="sliderManager"></div>
                 </div>
             </section>
 
@@ -162,6 +186,7 @@
     </main>
 
     <script src="config.js"></script>
+    <script src="admin-ui.js"></script>
     <script src="github-api.js"></script>
     <script src="dashboard.js"></script>
 </body>

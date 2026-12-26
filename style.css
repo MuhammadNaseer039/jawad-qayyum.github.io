@@ -162,6 +162,8 @@ textarea {
 .hero-pattern {
     position: absolute;
     inset: 0;
+    z-index: 1;
+    pointer-events: none;
     opacity: 0.16;
 
     background-image:
@@ -180,6 +182,8 @@ textarea {
     border-radius: 50%;
     right: -250px;
     top: -270px;
+    z-index: 1;
+    pointer-events: none;
 
     box-shadow:
         0 0 0 60px #c9a86a08,
@@ -188,7 +192,7 @@ textarea {
 
 .hero-grid {
     position: relative;
-    z-index: 1;
+    z-index: 2;
 
     min-height: 610px;
 
@@ -322,6 +326,138 @@ textarea {
     position: relative;
 }
 
+.hero-background-slider {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    background: var(--navy);
+}
+
+.hero-background-slider[hidden] { display: none !important; }
+
+.hero-background-slides,
+.hero-background-slide {
+    position: absolute;
+    inset: 0;
+}
+
+.hero-background-slide {
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.15s ease;
+}
+
+.hero-background-slide.is-active {
+    z-index: 1;
+    opacity: 1;
+}
+
+.hero-background-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.hero-background-shade {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgb(16 29 44 / 86%) 0%, rgb(16 29 44 / 68%) 47%, rgb(16 29 44 / 54%) 100%),
+        linear-gradient(0deg, rgb(16 29 44 / 48%), rgb(16 29 44 / 16%) 50%, rgb(16 29 44 / 44%));
+}
+
+.hero-slider-controls {
+    position: absolute;
+    z-index: 4;
+    top: 18px;
+    right: max(26px, calc((100% - 1160px) / 2));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hero-slider-controls .carousel-dots { justify-content: flex-end; }
+.hero-slider-controls[hidden],
+.carousel-arrow[hidden] { display: none !important; }
+
+.hero-slider-controls .carousel-play-toggle {
+    color: white;
+    font-size: 10px;
+    text-align: center;
+}
+
+.carousel-arrow {
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    cursor: pointer;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1px solid #ffffff75;
+    border-radius: 50%;
+    background: #101d2c75;
+    color: white;
+    font: 300 28px/1 var(--serif);
+    transition: background .2s, border-color .2s;
+}
+
+.carousel-arrow:hover {
+    border-color: var(--gold-light);
+    background: var(--navy);
+}
+
+.carousel-previous { left: 18px; }
+.carousel-next { right: 18px; }
+
+.carousel-play-toggle {
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    border: 1px solid #ffffff66;
+    border-radius: 50%;
+    background: #101d2c70;
+    color: white;
+}
+
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.carousel-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    cursor: pointer;
+    border: 1px solid #ffffffcc;
+    border-radius: 50%;
+    background: transparent;
+    transition: width .2s, background .2s, border-color .2s;
+}
+
+.carousel-dot.is-active {
+    width: 22px;
+    border-color: var(--gold-light);
+    border-radius: 6px;
+    background: var(--gold-light);
+}
+
+.carousel-arrow:focus-visible,
+.carousel-play-toggle:focus-visible,
+.carousel-dot:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 3px;
+}
+
 .art-orbit {
     position: absolute;
     border: 1px solid #c9a86a33;
@@ -350,12 +486,14 @@ textarea {
 
     border: 1px solid #c9a86a88;
     box-shadow: 0 28px 70px #0004;
+    overflow: hidden;
 }
 
 .art-card::before {
     content: "";
     position: absolute;
     inset: 9px;
+    z-index: 3;
     border: 1px solid #c9a86a25;
     pointer-events: none;
 }
@@ -367,6 +505,7 @@ textarea {
     align-items: center;
     color: var(--gold-light);
     position: relative;
+    z-index: 3;
 }
 
 .art-top span:first-child {
@@ -380,10 +519,26 @@ textarea {
 }
 
 .scales {
+    position: relative;
+    z-index: 2;
     height: 275px;
     width: 100%;
     color: #d4bd8d;
     margin-top: 7px;
+}
+
+.scales[hidden],
+.hero-feature-image[hidden] { display: none !important; }
+
+.hero-feature-image {
+    position: absolute;
+    z-index: 1;
+    top: 57px;
+    left: 21px;
+    width: calc(100% - 42px);
+    height: calc(100% - 106px);
+    object-fit: cover;
+    object-position: center;
 }
 
 .art-bottom {
@@ -421,7 +576,7 @@ textarea {
 
 .hero-bottom {
     position: relative;
-    z-index: 1;
+    z-index: 2;
 
     border-top: 1px solid #ffffff22;
 
@@ -1709,6 +1864,25 @@ textarea:focus-visible {
     .contact h2 {
         font-size: clamp(42px, 5vw, 56px);
     }
+}
+
+/* HERO SLIDESHOW RESPONSIVENESS */
+
+@media (max-width: 720px) {
+    .carousel-previous { left: 10px; }
+    .carousel-next { right: 10px; }
+    .carousel-arrow { width: 36px; height: 36px; }
+    .hero-slider-controls {
+        top: 12px;
+        right: 18px;
+    }
+}
+
+@media (max-width: 420px) {
+    .hero-slider-controls { right: 12px; gap: 8px; }
+    .hero-slider-controls .carousel-dot { width: 7px; height: 7px; }
+    .hero-slider-controls .carousel-dot.is-active { width: 18px; }
+    .hero-slider-controls .carousel-play-toggle { width: 28px; height: 28px; }
 }
 
 /* Tablet portrait and compact screens */

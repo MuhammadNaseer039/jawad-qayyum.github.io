@@ -4,11 +4,31 @@
     "designation": "Advocate",
     "description": "I’m Jawad Qayyum, an Advocate committed to thoughtful legal work, clear communication and serving people with diligence and integrity.",
     "profileImage": "",
+    "heroImage": "",
+    "heroImageAlt": "Scales of justice illustration",
     "location": "Kotli, Azad Jammu and Kashmir",
     "email": "jawadquayyum260@gmail.com",
     "phone": "+923471543768",
     "phoneDisplay": "+92 347 1543768"
   },
+  "slider": [
+    {
+      "image": "assets/slider/developer-desk.jpg",
+      "alt": "Laptop, keyboard, and notebook on a developer's workspace"
+    },
+    {
+      "image": "assets/slider/team-collaboration.jpg",
+      "alt": "Colleagues collaborating around a laptop"
+    },
+    {
+      "image": "assets/slider/laptop-workspace.jpg",
+      "alt": "A laptop and tablet ready for focused digital work"
+    },
+    {
+      "image": "assets/slider/modern-office.jpg",
+      "alt": "A bright modern office with desks and workstations"
+    }
+  ],
   "about": {
     "heading": "Committed to people.\nGrounded in principle.",
     "large": "I am a self-motivated and hardworking individual with strong communication skills and a positive approach to professional responsibilities.",

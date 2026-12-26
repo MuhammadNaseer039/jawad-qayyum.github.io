@@ -7,10 +7,11 @@
     const repoRoot = `/repos/${config.owner}/${config.repository}`;
 
     class GitHubApiError extends Error {
-        constructor(message, status) {
+        constructor(message, status, code = "") {
             super(message);
             this.name = "GitHubApiError";
             this.status = status;
+            this.code = code;
         }
     }
 
@@ -31,7 +32,15 @@
         headers.set("Authorization", `Bearer ${getToken()}`);
         if (options.body) headers.set("Content-Type", "application/json");
 
-        const response = await fetch(`${apiRoot}${path}`, { ...options, headers });
+        let response;
+        try {
+            response = await fetch(`${apiRoot}${path}`, { ...options, headers });
+        } catch (error) {
+            throw new GitHubApiError(
+                `Could not reach the GitHub API for ${path}. Check your internet connection and try again. ${error.message}`,
+                0
+            );
+        }
         const raw = await response.text();
         let payload = null;
         if (raw) {
@@ -54,14 +63,17 @@
                     response.status
                 );
             }
-            if (response.status === 409 || response.status === 422) {
+            const isBranchUpdate = options.method === "PATCH" &&
+                path === `${repoRoot}/git/refs/heads/${encodeURIComponent(config.branch)}`;
+            if (response.status === 409 || (response.status === 422 && isBranchUpdate)) {
                 throw new GitHubApiError(
-                    `GitHub rejected this update (HTTP ${response.status}). The branch or file may have changed; reload and retry. ${payload?.message || ""}`,
-                    response.status
+                    `GitHub detected a concurrent update while publishing. Your local edits have not been applied. ${payload?.message || ""}`,
+                    response.status,
+                    "CONFLICT"
                 );
             }
             throw new GitHubApiError(
-                payload?.message || `GitHub API request failed (HTTP ${response.status}).`,
+                `GitHub API request ${path} failed (HTTP ${response.status}): ${payload?.message || "Unknown error."}`,
                 response.status
             );
         }
@@ -100,6 +112,12 @@
             size: result.size,
             path: result.path
         };
+    }
+
+    async function getLatestPortfolio() {
+        const ref = await getRef();
+        const portfolio = await getFile(config.portfolioPath, ref.object.sha);
+        return { branchSha: ref.object.sha, portfolio };
     }
 
     async function authenticate(token) {
@@ -158,15 +176,17 @@
         portfolioContent,
         updates,
         deletions,
-        portfolioSha
+        portfolioSha,
+        onProgress = () => {}
     }) {
         const ref = await getRef();
         const parentSha = ref.object.sha;
         const latestPortfolio = await getFile(config.portfolioPath, parentSha);
         if (latestPortfolio.sha !== portfolioSha) {
             throw new GitHubApiError(
-                "portfolio.json changed on GitHub since you opened the dashboard. Reload before saving to avoid overwriting someone else's changes.",
-                409
+                "A newer portfolio.json was found on GitHub. Reload the latest version before saving so no one else's changes are overwritten.",
+                409,
+                "CONFLICT"
             );
         }
 
@@ -174,18 +194,25 @@
         const assetIndex = await getAssetIndex(parentSha);
         const tree = [];
 
-        for (const update of updates) {
+        for (let index = 0; index < updates.length; index += 1) {
+            const update = updates[index];
+            const mediaType = update.path.toLowerCase().endsWith(".pdf")
+                ? "resume PDF"
+                : "image";
+            onProgress(`Uploading ${mediaType} ${index + 1} of ${updates.length}...`);
             const existingSha = assetIndex.get(update.path);
             if (update.expectedSha && existingSha !== update.expectedSha) {
                 throw new GitHubApiError(
                     `${update.path} changed on GitHub after you confirmed its replacement. Reload and try again.`,
-                    409
+                    409,
+                    "CONFLICT"
                 );
             }
             if (!update.expectedSha && existingSha) {
                 throw new GitHubApiError(
                     `${update.path} already exists on GitHub. Reload and choose a new name or explicitly confirm replacement.`,
-                    409
+                    409,
+                    "CONFLICT"
                 );
             }
             const blob = await createBlob(update.content, update.encoding);
@@ -208,6 +235,7 @@
             }
         }
 
+        onProgress("Updating portfolio...");
         const portfolioBlob = await createBlob(
             JSON.stringify(JSON.parse(portfolioContent), null, 2) + "\n",
             "utf-8"
@@ -247,6 +275,7 @@
         getRepository,
         getRef,
         getFile,
+        getLatestPortfolio,
         listAssets,
         commitFiles,
         GitHubApiError
