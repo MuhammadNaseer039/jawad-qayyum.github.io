@@ -102,12 +102,14 @@ textarea {
 .brand-copy strong {
     font-size: 12px;
     letter-spacing: 2px;
+    text-transform: uppercase;
 }
 
 .brand-copy small {
     font-size: 9px;
     letter-spacing: 3px;
     color: #bdc6ce;
+    text-transform: uppercase;
 }
 
 .nav-links {
@@ -218,6 +220,12 @@ textarea {
     width: 25px;
     height: 1px;
     background: var(--gold);
+}
+
+.eyebrow > #profile-location-label {
+    width: auto;
+    height: auto;
+    background: transparent;
 }
 
 .eyebrow.dark {
@@ -498,6 +506,19 @@ textarea {
 
     color: #a9874d;
     font: 600 19px var(--serif);
+}
+
+.profile-image {
+    width: 47px;
+    height: 47px;
+    border: 1px solid var(--gold);
+    object-fit: cover;
+}
+
+.signature-mark[hidden],
+.profile-image[hidden],
+.dynamic-section[hidden] {
+    display: none;
 }
 
 .signature-row div:last-child {
@@ -1130,6 +1151,134 @@ textarea {
     font-size: 9px;
 }
 
+.footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 0 0 18px;
+}
+
+.footer-social[hidden] {
+    display: none;
+}
+
+.footer-social a {
+    color: var(--gold-light);
+    font-size: 10px;
+}
+
+.footer-social a:hover {
+    color: white;
+}
+
+.projects-section {
+    background: #f0efe9;
+}
+
+.certifications-section {
+    background: var(--navy);
+    color: white;
+}
+
+.certifications-section .section-top h2 {
+    color: white;
+}
+
+.certifications-section .section-intro {
+    color: #aeb9c2;
+}
+
+.projects-section .section-top h2 {
+    color: var(--navy);
+}
+
+.projects-section .section-intro {
+    color: var(--muted);
+}
+
+.project-grid,
+.certification-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+.project-card {
+    overflow: hidden;
+    border: 1px solid #ffffff22;
+    background: #1a2c3f;
+    color: white;
+}
+
+.project-image {
+    display: block;
+    width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+}
+
+.project-copy,
+.certificate-copy {
+    padding: 22px;
+}
+
+.project-copy h3,
+.certificate-copy h3 {
+    margin: 0 0 9px;
+    font: 500 20px var(--serif);
+}
+
+.project-copy > p,
+.certificate-copy > p {
+    margin: 0 0 12px;
+    color: #b0bdc7;
+    font-size: 11px;
+    line-height: 1.85;
+}
+
+.project-copy .project-technologies {
+    color: var(--gold-light);
+}
+
+.project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 15px;
+}
+
+.project-links a,
+.certificate-link {
+    color: var(--gold-light);
+    font-size: 10px;
+}
+
+.certification-card {
+    display: flex;
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid #ffffff19;
+    background: #1a2c3f;
+}
+
+.certificate-image {
+    width: 92px;
+    height: 92px;
+    flex-shrink: 0;
+    object-fit: cover;
+}
+
+.certificate-copy {
+    padding: 0;
+}
+
+.certificate-date {
+    display: block;
+    margin: 6px 0;
+    color: var(--gold-light);
+    font-size: 9px;
+}
+
 
 /* ACCESSIBILITY */
 
@@ -1613,6 +1762,10 @@ textarea:focus-visible {
 
     .footer-main {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .certification-card {
+        flex-direction: column;
     }
 }
 

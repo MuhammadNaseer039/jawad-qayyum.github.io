@@ -1,83 +1,76 @@
-
 # Jawad Qayyum — Advocate Portfolio
 
-A modern, premium and responsive professional portfolio website for Advocate Jawad Qayyum.
+A responsive, legal-professional portfolio hosted on GitHub Pages. The public site keeps its existing navy-and-gold design and loads content from `data/portfolio.json`. The separate `/admin/` panel uses the GitHub REST API to commit content and media to this repository; there is no backend or paid database.
 
-Built using HTML, CSS and vanilla JavaScript.
-
-## Features
-
-- Premium navy blue and gold legal design.
-- Fully responsive desktop, tablet and mobile layouts.
-- Professional introduction and profile.
-- Areas of professional experience.
-- Professional experience timeline.
-- Education and academic research.
-- Skills and training.
-- Contact information and email enquiry form.
-- Smooth scrolling and reveal animations.
-- SEO metadata and structured data.
-- Custom browser favicon.
-- No JavaScript framework or build tools required.
-
-## Project Structure
+## Repository layout
 
 ```text
-jawad-qayyum-portfolio
-│
-├── index.html
-├── style.css
-├── script.js
-├── README.md
-│
-└── assets
-    └── favicon.svg
+index.html
+style.css
+script.js
+data/
+  portfolio.json
+admin/
+  index.html
+  dashboard.html
+  admin.css
+  admin.js
+  dashboard.js
+  config.js
+  github-api.js
+assets/
+  profile/
+  projects/
+  certificates/
+  resume/
 ```
 
-## Run Locally
+## Configure the admin
 
-1. Download or clone the repository.
-2. Open the project folder.
-3. Double-click `index.html`.
+`admin/config.js` contains public repository settings (not credentials):
 
-Alternatively, open the project in Visual Studio Code and use the Live Server extension.
+- Repository owner: `jawad-qayyum`
+- Repository: `jawad-qayyum.github.io`
+- Branch: `main`
+- Authorized GitHub username: `jawad-qayyum`
 
-## Deploy Using GitHub Pages
+Update these values if the repository or authorized account changes. Do not put a token in this file or anywhere in the repository.
 
-1. Create a new GitHub repository.
-2. Upload all project files to the repository root.
-3. Open repository Settings.
-4. Select Pages.
-5. Under Build and deployment, select Deploy from a branch.
-6. Select the `main` branch.
-7. Select `(root)` as the folder.
-8. Click Save.
-9. Wait for GitHub Pages to complete deployment.
+Create a **fine-grained personal access token** in GitHub with:
 
-Your website URL will be displayed in the Pages settings.
+1. Access limited to this repository.
+2. **Contents: Read and write** permission.
+3. An expiration date as short as practical.
 
-## Contact Form
+The admin checks the GitHub account name, repository push access, branch access, and portfolio-file read access before opening the dashboard. GitHub does not provide a non-mutating API to verify a token's Contents write grant; an insufficient write grant is reported when a save is attempted.
 
-The contact form uses a mailto link.
+## Sign in and manage content
 
-When a visitor submits the form, their default email application opens with the enquiry details filled in.
+1. Deploy the project to GitHub Pages and open `/admin/`.
+2. Paste the fine-grained token into the login field. The token is stored only in `sessionStorage` for this browser tab/session and is cleared on logout or invalid-token response.
+3. Edit profile, About, skills, experience, projects, education, certifications, social profiles, images, and resume.
+4. Select **Save changes** to create a Git commit on the configured branch. GitHub Pages publishes the commit after its normal deployment delay.
+5. Log out when finished.
 
-For direct website submissions, integrate a form service or a backend API.
+Images selected in a profile, project, certificate, or resume editor are previewed and staged. Save commits the file and the portfolio JSON together. Supported images are JPG, PNG, WebP, and GIF up to 5 MB. Resume PDFs are limited to 10 MB. Existing-path replacement requires confirmation; stale file or portfolio SHA conflicts are rejected rather than overwritten. Remove an image reference before deleting a still-used asset.
 
-## Content Accuracy
+## Security limitations
 
-Website content is based on the supplied CV.
+GitHub Pages is static hosting and cannot keep a browser-used credential secret. An authorized token is necessarily available to the browser while the admin is being used. A username check or an obscured admin URL is not a security boundary; repository authorization enforced by GitHub is what limits writes. Browser extensions, malicious injected scripts, or a compromised device could access the active token.
 
-No unsupported legal specialisations, case results, awards, memberships or professional credentials have been added.
+Use only a repository-scoped, short-lived fine-grained token with the minimum required permission, never reuse a broad token, and revoke it immediately if exposed. For stronger credential isolation, use a trusted OAuth broker or a GitHub Actions workflow with a narrowly scoped secret so the write credential is never sent to the browser. Those alternatives require additional trusted server-side or workflow configuration and are not implemented as a static-only feature here.
 
-The practice section describes professional experience and academic research, not exclusive legal specialisation.
+## GitHub Pages deployment
 
-Before publishing, confirm that all professional and contact information is correct.
+1. Commit and push the project to the repository's `main` branch.
+2. In GitHub, open **Settings → Pages**.
+3. Select **Deploy from a branch**, choose `main` and `/(root)`, then save.
+4. Open the Pages URL. On the custom `username.github.io` repository it is served from `/`; on a project repository the site and its `/admin/` path are relative to the project prefix.
 
-## Technologies
+The public site loads JSON relative to `script.js`, and the admin uses relative page/CSS/script links, so both root and project Pages URLs are supported.
 
-- HTML5
-- CSS3
-- JavaScript
-- Google Fonts
-- GitHub Pages
+## Local development and tests
+
+Serve the repository over HTTP (for example with VS Code Live Server or Python's built-in HTTP server). Fetching JSON and using browser storage may not work correctly from a `file://` URL. Never test with a valuable PAT; use a short-lived token scoped to this repository and revoke it after testing.
+
+Portfolio details are based on the existing website content. Projects and certifications start empty rather than containing invented information.
